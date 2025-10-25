@@ -38,8 +38,10 @@ export class MemStorage implements IStorage {
   async createContactInquiry(insertInquiry: InsertContactInquiry): Promise<ContactInquiry> {
     const id = randomUUID();
     const inquiry: ContactInquiry = {
-      ...insertInquiry,
       id,
+      email: insertInquiry.email,
+      message: insertInquiry.message ?? null,
+      type: insertInquiry.type,
       createdAt: new Date(),
     };
     this.contactInquiries.set(id, inquiry);
