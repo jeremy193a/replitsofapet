@@ -2,14 +2,41 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Facebook, Instagram, Twitter, Mail } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
+  const { toast } = useToast();
+
+  const newsletterMutation = useMutation({
+    mutationFn: async (email: string) => {
+      return apiRequest("POST", "/api/contact", {
+        email,
+        type: "newsletter",
+        message: null,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success!",
+        description: "You've been subscribed to our newsletter.",
+      });
+      setEmail("");
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to subscribe. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Newsletter subscription:", email);
-    setEmail("");
+    newsletterMutation.mutate(email);
   };
 
   return (
@@ -103,7 +130,12 @@ export default function Footer() {
                 data-testid="input-newsletter-email"
                 required
               />
-              <Button type="submit" size="icon" data-testid="button-subscribe">
+              <Button 
+                type="submit" 
+                size="icon" 
+                data-testid="button-subscribe"
+                disabled={newsletterMutation.isPending}
+              >
                 <Mail className="h-4 w-4" />
               </Button>
             </form>
